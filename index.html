@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2457c5,#0d1a3d);--card:light-dark(#ffffff,#15264f);--ink:light-dark(#10183a,#eef2ff);--mut:light-dark(#59617e,#a3b2d9);--line:light-dark(#e3e8f5,#2a3b6a);--hi:#ffe14d;--ok:light-dark(#178a4a,#4fd28a);--bad:light-dark(#c63b3b,#ff7b7b);--soft:light-dark(#eef3ff,#1c2f5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;font-size:16px}
+.top{padding:22px 16px 8px;max-width:720px;margin:0 auto;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+.top small{opacity:.85;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:8px 12px 48px}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 40px rgba(0,0,0,.22);margin-bottom:16px}
+.lbl{display:block;font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 6px}
+input[type=text],textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn{min-height:50px;padding:0 20px;border-radius:14px;border:0;background:var(--hi);color:#10183a;font-weight:700;cursor:pointer;width:100%;margin-top:16px;font-size:17px}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.err{color:var(--bad);font-weight:600}
+.word{font-size:clamp(38px,9vw,62px);font-weight:800;font-family:Archivo;word-break:break-word}
+.pos{color:var(--mut);font-weight:600;margin-top:6px}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;font-weight:600;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:16px 0 4px}
+.bar i{display:block;height:100%;background:var(--hi);width:100%;transition:width .25s linear}
+.bar.low i{background:var(--bad)}
+.secs{font-family:Archivo;font-weight:800;font-size:28px;text-align:right}
+.code{font-family:Archivo;font-weight:800;font-size:48px;letter-spacing:.14em;text-align:center;background:var(--soft);border-radius:16px;padding:10px}
+.roster{list-style:none;padding:0;margin:12px 0 0}
+.roster li{padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-weight:600}
+.big{font-family:Archivo;font-size:clamp(26px,6vw,34px);font-weight:800;text-align:center;margin:14px 0}
+.center{text-align:center}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--hi);margin:18px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips span{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.chips span.done{background:var(--ok);color:#fff}
+.defs{margin:12px 0 0;padding-left:1.3em}.defs li{margin-bottom:4px}
+.sa{margin-top:10px;font-size:15px}
+.ans{border-top:2px solid var(--line);padding:14px 0 4px}.ans:first-child{border-top:0}
+.ans .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.ans .sc{font-family:Archivo;font-weight:800;font-size:22px;white-space:nowrap}
+.ans q{display:block;quotes:none;margin:4px 0;font-style:italic}
+.ans .why{font-size:14px;color:var(--mut)}
+.meter{height:8px;border-radius:99px;background:var(--soft);margin:6px 0;overflow:hidden}.meter i{display:block;height:100%;border-radius:99px}
+.win{display:inline-block;background:var(--hi);color:#10183a;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:6px}
+.board{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.board div{flex:1 1 120px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.board b{display:block;font-family:Archivo;font-size:26px}
+.miss{list-style:none;padding:0;margin:8px 0 0}.miss li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Vocab duel</h1><small>40 words · Units 1 &amp; 2</small></header>
+<main id="app"><div class="card"><p>Loading…</p></div></main>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('vd.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('vd.'+k,JSON.stringify(v))}catch(e){}}};
+let pid=ls.get('pid','');if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,20);ls.set('pid',pid)}
+const cfg=Object.assign({name:'',units:'both',count:20,sec:20},ls.get('cfg',{}));
+let code=ls.get('code',''),S=null,offset=0,shownKey='',polling=false,timer=null,sentFor='';
+
+async function api(action,extra){
+  const r=await fetch('/api/game',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,pid,code,...extra})});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(d.error||('Server error '+r.status));
+  return d;
+}
+
+function home(msg){
+  stopTimer();polling=false;shownKey='';
+  const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  app.innerHTML=`<div class="card"><h2 style="font-size:28px">Play</h2>
+    <label class="lbl" for="nm">Your name</label><input type="text" id="nm" maxlength="20" value="${esc(cfg.name)}">
+    ${msg?`<p class="note err">${esc(msg)}</p>`:''}</div>
+  <div class="card"><h2 style="font-size:24px">Make a game</h2>
+    <span class="lbl">Words</span>${seg('units',[['1','Unit 1'],['2','Unit 2'],['both','Both']])}
+    <div class="row"><div><span class="lbl">How many</span>${seg('count',[[10,'10'],[20,'20'],[40,'All 40']])}</div>
+    <div><span class="lbl">Seconds per word</span>${seg('sec',[[15,'15'],[20,'20'],[30,'30']])}</div></div>
+    <button class="btn" id="mk">Make a game</button></div>
+  <div class="card"><h2 style="font-size:24px">Join a game</h2>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="text" id="cd" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="flex:1"><button class="btn alt" id="jn" style="width:auto;margin:0">Join</button></div></div>`;
+  app.querySelectorAll('[data-k]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;cfg[k]=k==='units'?b.dataset.v:+b.dataset.v;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ls.set('cfg',cfg)});
+  const nm=()=>{cfg.name=$('#nm').value.trim().slice(0,20);ls.set('cfg',cfg);return cfg.name};
+  $('#mk').onclick=async()=>{if(!nm())return home('Type your name first.');try{const d=await api('create',{name:cfg.name,units:cfg.units,count:cfg.count,sec:cfg.sec});code=d.code;ls.set('code',code);startPolling()}catch(e){home(e.message)}};
+  $('#jn').onclick=async()=>{if(!nm())return home('Type your name first.');code=$('#cd').value.replace(/\D/g,'');if(code.length!==4)return home('The code is 4 digits.');try{await api('join',{name:cfg.name});ls.set('code',code);startPolling()}catch(e){code='';ls.set('code','');home(e.message)}};
+}
+
+function startPolling(){if(polling)return;polling=true;loop()}
+async function loop(){
+  while(polling){
+    try{const d=await api('state');offset=d.now-Date.now();S=d;render()}
+    catch(e){if(/No game|not in this game/.test(e.message)){code='';ls.set('code','');return home(e.message)}}
+    await new Promise(r=>setTimeout(r,S&&S.phase==='answer'?700:1000));
+  }
+}
+const sNow=()=>Date.now()+offset;
+function stopTimer(){clearInterval(timer);timer=null}
+const nameOf=id=>{const p=S.players.find(p=>p.id===id);return p?p.name:'Player'};
+
+function render(){
+  const key=S.phase+'|'+S.i;
+  if(key!==shownKey){shownKey=key;({lobby,answer,grading,reveal,end}[S.phase]||(()=>{}))();}
+  else update();
+}
+function update(){
+  if(S.phase==='lobby')lobby();
+  if(S.phase==='answer'){const c=$('#chips');if(c)c.innerHTML=chips()}
+}
+const chips=()=>S.players.map(p=>`<span class="${(S.answered||[]).includes(p.id)?'done':''}">${esc(p.name)}${p.id===pid?' (you)':''}${(S.answered||[]).includes(p.id)?' ✓':''}</span>`).join('');
+function lobby(){
+  stopTimer();
+  app.innerHTML=`<div class="card"><h2 style="font-size:26px">${S.isHost?'Your game code':'You joined'}</h2>
+    <div class="code" style="margin-top:12px">${esc(S.code)}</div>
+    <p class="note">${S.isHost?'Send your friend this site’s link. He types his name, enters this code and clicks Join.':'Waiting for the host to start…'}</p>
+    <p class="note">${S.count} words · ${S.sec} seconds each · ${S.units==='both'?'Units 1 and 2':'Unit '+esc(S.units)}</p>
+    <span class="lbl">Players</span><ul class="roster">${S.players.map(p=>`<li>${esc(p.name)}${p.id===pid?' (you)':''}${p.host?' · host':''}</li>`).join('')}</ul>
+    ${S.isHost?`<button class="btn" id="st" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Waiting for your friend…':'Start'}</button>`:''}
+    <button class="btn alt" id="lv">Leave</button></div>`;
+  if(S.isHost)$('#st').onclick=async e=>{e.target.disabled=true;try{await api('start')}catch(x){alertBox(x.message)}};
+  $('#lv').onclick=()=>{code='';ls.set('code','');home()};
+}
+function alertBox(m){const p=document.createElement('p');p.className='note err';p.textContent=m;app.querySelector('.card').appendChild(p)}
+function answer(){
+  stopTimer();
+  const i=S.i,endsAt=S.endsAt,total=S.sec*1000;
+  app.innerHTML=`<div class="card">
+    <div class="meta"><span>Word ${i+1} of ${S.total}</span><span>${esc(nameOf(pid))}</span></div>
+    <div class="word">${esc(S.word.w)}</div><div class="pos">${esc(S.word.pos)}</div>
+    <div class="bar" id="bar"><i></i></div><div class="secs" id="secs"></div>
+    <label class="lbl" for="ta">Your definition (synonyms count)</label>
+    <textarea id="ta" maxlength="220" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn" id="sub">Lock it in</button>
+    <div class="chips" id="chips">${chips()}</div></div>`;
+  const ta=$('#ta');ta.focus();
+  const send=async()=>{if(sentFor===S.code+'|'+i)return;sentFor=S.code+'|'+i;const t=ta.value.trim();ta.disabled=true;$('#sub').disabled=true;$('#sub').textContent='Locked in — waiting for the others';try{await api('answer',{i,text:t})}catch(e){}};
+  const tick=()=>{const left=endsAt-sNow();const b=$('#bar');if(!b)return stopTimer();b.firstChild.style.width=Math.max(0,Math.min(100,left/total*100))+'%';b.classList.toggle('low',left<5000);$('#secs').textContent=Math.max(0,Math.ceil(left/1000))+'s';if(left<=250){stopTimer();send()}};
+  tick();timer=setInterval(tick,200);
+  $('#sub').onclick=send;
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+}
+function grading(){stopTimer();app.innerHTML=`<div class="card center"><div class="meta"><span>Word ${S.i+1} of ${S.total}</span><span></span></div><div class="big">Judging “${esc(S.word.w)}”…</div><div class="spin"></div></div>`}
+const col=s=>s>=7?'var(--ok)':s>=4?'var(--hi)':'var(--bad)';
+const defBlock=w=>`<ol class="defs">${w.defs.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>${w.syn?`<div class="sa"><b>Synonyms:</b> ${esc(w.syn)}</div>`:''}${w.ant?`<div class="sa"><b>Antonyms:</b> ${esc(w.ant)}</div>`:''}`;
+const board=()=>`<div class="board">${S.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<div>${esc(p.name)}${p.id===pid?' (you)':''}<b>${p.score}</b></div>`).join('')}</div>`;
+function reveal(){
+  stopTimer();
+  const res=S.results||[],best=Math.max(0,...res.map(r=>r.s)),top=res.filter(r=>r.s===best);
+  const head=best===0?'Nobody got it':top.length===1?'Closest: '+esc(nameOf(top[0].id)):'Tie';
+  app.innerHTML=`<div class="card">
+    <div class="meta"><span>Word ${S.i+1} of ${S.total}</span><span>${head}</span></div>
+    <div class="word" style="font-size:clamp(32px,8vw,48px)">${esc(S.word.w)}</div><div class="pos">${esc(S.word.pos)}</div>${defBlock(S.word)}</div>
+  <div class="card">${res.map(r=>`<div class="ans"><div class="h"><span>${esc(nameOf(r.id))}${r.id===pid?' (you)':''}${top.length===1&&best>0&&top[0].id===r.id?'<span class="win">closest</span>':''}</span><span class="sc">${r.s}/10</span></div>
+    <div class="meter"><i style="width:${r.s*10}%;background:${col(r.s)}"></i></div><q>${r.a?esc(r.a):'(no answer)'}</q><div class="why">${esc(r.t)}</div></div>`).join('')}
+    <span class="lbl">Total</span>${board()}
+    ${S.isHost?`<button class="btn" id="nx">${S.i+1<S.total?'Next word':'See final scores'}</button>`:'<p class="note center">Waiting for the host to click Next…</p>'}</div>`;
+  if(S.isHost)$('#nx').onclick=async e=>{e.target.disabled=true;try{await api('next')}catch(x){e.target.disabled=false}};
+}
+function end(){
+  stopTimer();
+  const rank=S.players.slice().sort((a,b)=>b.score-a.score),tie=rank.length>1&&rank[0].score===rank[1].score;
+  const miss=(S.review||[]).filter(w=>w.r.some(([id,s])=>id===pid&&s<7));
+  app.innerHTML=`<div class="card center"><div class="big">${tie?"It's a tie!":esc(rank[0].name)+' wins!'}</div>${board()}
+    <p class="note">Out of ${S.total*10} each.</p><button class="btn" id="ag">Back to start</button></div>
+    ${miss.length?`<div class="card"><h3 style="font-size:22px">Your words to review</h3><p class="note">You scored under 7 on these.</p><ul class="miss">${miss.map(w=>`<li><b>${esc(w.w)}</b> (${esc(w.pos)}) — ${esc(w.defs.join('; '))}${w.syn?` · <i>syn:</i> ${esc(w.syn)}`:''}</li>`).join('')}</ul></div>`:''}`;
+  polling=false;
+  $('#ag').onclick=()=>{code='';ls.set('code','');home()};
+}
+
+if(code)startPolling();else home();
+}
+</script>
+</body>
+</html>
